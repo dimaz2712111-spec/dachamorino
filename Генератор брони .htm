@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>DachaMorino — бронирование уютного домика</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(145deg, #eef2f0 0%, #e3e9e6 100%);
+            font-family: 'Inter', sans-serif;
+            padding: 2rem 1rem;
+            color: #1e2f2c;
+        }
+        .container { max-width: 1100px; margin: 0 auto; }
+        .hero-card {
+            background: white;
+            border-radius: 2rem;
+            overflow: hidden;
+            box-shadow: 0 25px 40px -15px rgba(0,0,0,0.15);
+            margin-bottom: 2rem;
+        }
+        .hero-content {
+            padding: 2rem 2rem 1.5rem;
+            text-align: center;
+            border-bottom: 1px solid #e2e8e4;
+        }
+        .hero-content h1 { font-size: 2.6rem; font-weight: 800; background: linear-gradient(135deg, #2c5f4e, #1e3b32); background-clip: text; -webkit-background-clip: text; color: transparent; }
+        .brand-highlight { background: linear-gradient(135deg, #e0b354, #b87c2e); background-clip: text; -webkit-background-clip: text; color: transparent; }
+        .subhead { font-size: 1.2rem; color: #4b6a5f; margin-top: 0.5rem; }
+        .location { background: #f3efe0; display: inline-block; padding: 0.3rem 1.2rem; border-radius: 40px; font-size: 0.85rem; margin-top: 0.8rem; }
+        .house-gallery { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; padding: 1.5rem; background: #fafcf9; }
+        .feature { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; background: #f0f5f2; padding: 0.4rem 1rem; border-radius: 40px; }
+        .feature i { color: #2c6e5a; }
+        .booking-main { display: flex; flex-wrap: wrap; gap: 2rem; }
+        .booking-form { flex: 1.5; min-width: 300px; background: white; border-radius: 1.8rem; box-shadow: 0 12px 30px rgba(0,0,0,0.08); padding: 1.8rem; }
+        .info-panel { flex: 1; min-width: 260px; background: #ffffffd9; border-radius: 1.8rem; padding: 1.8rem; box-shadow: 0 12px 30px rgba(0,0,0,0.05); }
+        .date-group { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+        .date-field { flex: 1; min-width: 180px; }
+        .date-field label { font-weight: 600; display: block; margin-bottom: 0.5rem; color: #1f3d36; font-size: 0.9rem; }
+        .date-field input { width: 100%; padding: 0.8rem; border: 1px solid #cddfd9; border-radius: 1.2rem; font-family: 'Inter', sans-serif; font-size: 0.95rem; background: #fefefe; cursor: pointer; }
+        .price-badge { background: #e6f3ef; border-radius: 1.2rem; padding: 1rem; text-align: center; margin: 1rem 0; }
+        .total-price { font-size: 2rem; font-weight: 800; color: #1e5a48; }
+        .book-btn { background: #2c6e5a; color: white; border: none; width: 100%; padding: 1rem; font-size: 1.1rem; font-weight: 700; border-radius: 2rem; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 1rem; }
+        .book-btn:hover { background: #1e5544; transform: translateY(-2px); }
+        .price-legend { background: #f8f4ea; padding: 0.5rem 1rem; border-radius: 3rem; display: inline-flex; gap: 1.2rem; font-size: 0.75rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+        .status-dot { display: inline-block; width: 12px; height: 12px; border-radius: 12px; margin-right: 6px; }
+        .free-date { background: #2c6e5a; }
+        .booked-date { background: #b87c2e; }
+        footer { margin-top: 3rem; text-align: center; font-size: 0.75rem; color: #7f9c8f; }
+        .toast-msg { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1e3b32; color: white; padding: 12px 24px; border-radius: 40px; font-weight: 500; z-index: 1000; opacity: 0; transition: 0.2s; pointer-events: none; font-size: 0.9rem; white-space: nowrap; z-index: 2000; }
+        @media (max-width: 750px) {
+            .date-group { flex-direction: column; }
+            .toast-msg { white-space: normal; width: 90%; text-align: center; }
+        }
+        .selected-info { background: #e6f3ef; border-radius: 1rem; padding: 0.8rem; margin: 1rem 0; text-align: center; font-size: 0.9rem; }
+        input[type="date"]::-webkit-calendar-picker-indicator { cursor: pointer; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero-card">
+        <div class="hero-content">
+            <h1><span class="brand-highlight">DachaMorino</span></h1>
+            <div class="subhead">Уютный домик в аренду посуточно</div>
+            <div class="location"><i class="fas fa-map-marker-alt"></i> Morino, лесная сказка</div>
+        </div>
+        <div class="house-gallery">
+            <div class="feature"><i class="fas fa-fire"></i> Камин</div>
+            <div class="feature"><i class="fas fa-hot-tub"></i> Джакузи</div>
+            <div class="feature"><i class="fas fa-wifi"></i> Wi-Fi</div>
+            <div class="feature"><i class="fas fa-tree"></i> Терраса</div>
+            <div class="feature"><i class="fas fa-dog"></i> Можно с питомцами</div>
+        </div>
+    </div>
+
+    <div class="booking-main">
+        <div class="booking-form">
+            <div class="price-legend">
+                <span><i class="fas fa-calendar-week"></i> Будни (Пн–Чт): 10 000 ₽/ночь</span>
+                <span><i class="fas fa-calendar-weekend"></i> Выходные (Пт–Вс): 15 000 ₽/ночь</span>
+                <span><span class="status-dot free-date"></span> Свободно</span>
+                <span><span class="status-dot booked-date"></span> Занято</span>
+            </div>
+
+            <div class="date-group">
+                <div class="date-field">
+                    <label><i class="fas fa-calendar-check"></i> Дата заезда</label>
+                    <input type="date" id="checkin" min="" max="2026-12-31">
+                </div>
+                <div class="date-field">
+                    <label><i class="fas fa-calendar-times"></i> Дата выезда</label>
+                    <input type="date" id="checkout" min="" max="2026-12-31">
+                </div>
+            </div>
+
+            <div class="selected-info" id="selectedInfo">
+                📅 Заезд: не выбран<br>📅 Выезд: не выбран
+            </div>
+
+            <div class="form-group">
+                <label><i class="fas fa-users"></i> Количество гостей</label>
+                <input type="number" id="guests" min="1" max="8" value="2" step="1">
+            </div>
+
+            <div class="price-badge">
+                <div style="font-weight: 500;">Итого к оплате</div>
+                <div class="total-price" id="totalPrice">0 ₽</div>
+                <div id="nightsCount" style="font-size: 0.8rem;">— ночей</div>
+            </div>
+            <button class="book-btn" id="bookBtn"><i class="fas fa-check-circle"></i> Забронировать сейчас</button>
+        </div>
+        <div class="info-panel">
+            <h3><i class="fas fa-info-circle"></i> О домике</h3>
+            <p style="margin: 1rem 0; line-height: 1.4;">Просторный деревянный дом с панорамными окнами, мангал, беседка и баня. Идеально для отдыха.</p>
+            <ul style="list-style: none;">
+                <li><i class="fas fa-bed"></i> 2 спальни + диван-кровать</li>
+                <li><i class="fas fa-bath"></i> Собственная парная</li>
+                <li><i class="fas fa-utensils"></i> Полностью оборудованная кухня</li>
+                <li><i class="fas fa-parking"></i> Парковка на территории</li>
+            </ul>
+            <hr style="margin: 1rem 0; border-color:#e2e8e4;">
+            <p><i class="fas fa-envelope"></i> Подтверждение бронирования придёт на вашу почту и владельцу.</p>
+        </div>
+    </div>
+    <footer>
+        <i class="fas fa-copyright"></i> DachaMorino — официальная аренда • Заезд после 14:00, выезд до 12:00
+    </footer>
+</div>
+<div id="toastMsg" class="toast-msg"></div>
+
+<script>
+    (function() {
+        function getPriceForDate(date) {
+            const day = date.getDay();
+            return (day === 5 || day === 6 || day === 0) ? 15000 : 10000;
+        }
+
+        const STORAGE_KEY = 'DachaMorino_booked_intervals';
+        let bookedIntervals = [];
+
+        function loadBookedIntervals() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            if (stored) {
+                bookedIntervals = JSON.parse(stored);
+            } else {
+                bookedIntervals = [
+                    { start: '2026-06-10', end: '2026-06-12' },
+                    { start: '2026-06-20', end: '2026-06-23' },
+                    { start: '2026-07-05', end: '2026-07-07' }
+                ];
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(bookedIntervals));
+            }
+        }
+
+        function saveBookedIntervals() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(bookedIntervals));
+        }
+
+        function getBookedDateSet() {
+            const booked = new Set();
+            for (let interval of bookedIntervals) {
+                let start = new Date(interval.start);
+                let end = new Date(interval.end);
+                let current = new Date(start);
+                while (current <= end) {
+                    booked.add(current.toISOString().slice(0,10));
+                    current.setDate(current.getDate() + 1);
+                }
+            }
+            return booked;
+        }
+
+        function isOverlapping(checkinStr, checkoutStr) {
+            const start = new Date(checkinStr);
+            const end = new Date(checkoutStr);
+            const lastNight = new Date(end);
+            lastNight.setDate(lastNight.getDate() - 1);
+            if (lastNight < start) return false;
+            const bookedSet = getBookedDateSet();
+            let current = new Date(start);
+            while (current <= lastNight) {
+                if (bookedSet.has(current.toISOString().slice(0,10))) return true;
+                current.setDate(current.getDate() + 1);
+            }
+            return false;
+        }
+
+        function addBookingInterval(checkinStr, checkoutStr) {
+            const startDate = new Date(checkinStr);
+            const endDateObj = new Date(checkoutStr);
+            const bookedEnd = new Date(endDateObj);
+            bookedEnd.setDate(bookedEnd.getDate() - 1);
+            if (bookedEnd >= startDate) {
+                bookedIntervals.push({ start: checkinStr, end: bookedEnd.toISOString().slice(0,10) });
+                saveBookedIntervals();
+            }
+        }
+
+        const checkinInput = document.getElementById('checkin');
+        const checkoutInput = document.getElementById('checkout');
+        const guestsInput = document.getElementById('guests');
+        const totalSpan = document.getElementById('totalPrice');
+        const nightsSpan = document.getElementById('nightsCount');
+        const infoDiv = document.getElementById('selectedInfo');
+
+        let checkinDate = null;
+        let checkoutDate = null;
+
+        function setMinDates() {
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            const todayStr = `${yyyy}-${mm}-${dd}`;
+            checkinInput.min = todayStr;
+            checkoutInput.min = todayStr;
+        }
+
+        function updateDisplay() {
+            const checkinVal = checkinInput.value;
+            const checkoutVal = checkoutInput.value;
+            
+            if (checkinVal) checkinDate = new Date(checkinVal);
+            else checkinDate = null;
+            if (checkoutVal) checkoutDate = new Date(checkoutVal);
+            else checkoutDate = null;
+
+            infoDiv.innerHTML = `📅 Заезд: ${checkinVal || 'не выбран'}<br>📅 Выезд: ${checkoutVal || 'не выбран'}`;
+
+            if (!checkinDate || !checkoutDate || checkinDate >= checkoutDate) {
+                totalSpan.innerText = '0 ₽';
+                nightsSpan.innerText = '— ночей';
+                return;
+            }
+
+            let total = 0, nights = 0;
+            let current = new Date(checkinDate);
+            let end = new Date(checkoutDate);
+            while (current < end) {
+                total += getPriceForDate(current);
+                nights++;
+                current.setDate(current.getDate() + 1);
+            }
+            totalSpan.innerHTML = total.toLocaleString() + ' ₽';
+            nightsSpan.innerHTML = nights + ' ' + declOfNum(nights, ['ночь', 'ночи', 'ночей']);
+            return { total, nights };
+        }
+
+        function declOfNum(n, titles) {
+            return titles[(n % 100 > 4 && n % 100 < 20) ? 2 : [2,0,1,1,1,2][(n % 10 < 5) ? n % 10 : 5]];
+        }
+
+        function showMessage(text, isError = false) {
+            const toast = document.getElementById('toastMsg');
+            toast.textContent = text;
+            toast.style.backgroundColor = isError ? '#a1422f' : '#1e3b32';
+            toast.style.opacity = '1';
+            setTimeout(() => toast.style.opacity = '0', 5000);
+        }
+
+        function sendBookingForm(guestName, phone, guests, total, nights, checkinStr, checkoutStr) {
+            return new Promise((resolve) => {
+                const iframe = document.createElement('iframe');
+                iframe.name = 'hidden-form-iframe';
+                iframe.style.display = 'none';
+                document.body.appendChild(iframe);
+                
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = 'https://formsubmit.co/dimaz2712@ya.ru';
+                form.target = iframe.name;
+                form.style.display = 'none';
+                
+                const fields = {
+                    '_subject': `Новое бронирование DachaMorino: ${checkinStr} — ${checkoutStr}`,
+                    'name': guestName,
+                    'phone': phone,
+                    'guests': guests,
+                    'nights': nights,
+                    'total': total,
+                    'dates': `${checkinStr} — ${checkoutStr}`,
+                    '_captcha': 'false',
+                    '_template': 'table'
+                };
+                
+                for (const [key, value] of Object.entries(fields)) {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = key;
+                    input.value = value;
+                    form.appendChild(input);
+                }
+                
+                document.body.appendChild(form);
+                
+                iframe.onload = () => {
+                    setTimeout(() => {
+                        document.body.removeChild(iframe);
+                        document.body.removeChild(form);
+                        resolve(true);
+                    }, 500);
+                };
+                
+                form.submit();
+            });
+        }
+
+        async function submitBooking() {
+            const checkinVal = checkinInput.value;
+            const checkoutVal = checkoutInput.value;
+            if (!checkinVal || !checkoutVal) {
+                showMessage('Выберите даты заезда и выезда', true);
+                return;
+            }
+            if (new Date(checkinVal) >= new Date(checkoutVal)) {
+                showMessage('Дата выезда должна быть позже даты заезда', true);
+                return;
+            }
+            const guests = parseInt(guestsInput.value);
+            if (isNaN(guests) || guests < 1 || guests > 8) {
+                showMessage('Количество гостей от 1 до 8', true);
+                return;
+            }
+
+            if (isOverlapping(checkinVal, checkoutVal)) {
+                showMessage('Выбранные даты уже забронированы. Выберите другие.', true);
+                return;
+            }
+
+            const guestName = prompt('Введите ваше имя:', '');
+            if (!guestName) return;
+            const guestPhone = prompt('Введите номер телефона:', '');
+            if (!guestPhone) return;
+
+            const { total, nights } = updateDisplay();
+            try {
+                await sendBookingForm(guestName, guestPhone, guests, total, nights, checkinVal, checkoutVal);
+                addBookingInterval(checkinVal, checkoutVal);
+                checkinInput.value = '';
+                checkoutInput.value = '';
+                updateDisplay();
+                showMessage(`✅ Домик забронирован! Бронирование с ${checkinVal} по ${checkoutVal} подтверждено.`, false);
+            } catch (err) {
+                showMessage('Ошибка при отправке заявки. Попробуйте позже.', true);
+            }
+        }
+
+        function syncCheckoutMin() {
+            const checkinVal = checkinInput.value;
+            if (checkinVal) {
+                const minCheckout = new Date(checkinVal);
+                minCheckout.setDate(minCheckout.getDate() + 1);
+                const yyyy = minCheckout.getFullYear();
+                const mm = String(minCheckout.getMonth() + 1).padStart(2, '0');
+                const dd = String(minCheckout.getDate()).padStart(2, '0');
+                checkoutInput.min = `${yyyy}-${mm}-${dd}`;
+            } else {
+                const today = new Date();
+                const yyyy = today.getFullYear();
+                const mm = String(today.getMonth() + 1).padStart(2, '0');
+                const dd = String(today.getDate()).padStart(2, '0');
+                checkoutInput.min = `${yyyy}-${mm}-${dd}`;
+            }
+            updateDisplay();
+        }
+
+        checkinInput.addEventListener('change', syncCheckoutMin);
+        checkoutInput.addEventListener('change', updateDisplay);
+        guestsInput.addEventListener('change', updateDisplay);
+        document.getElementById('bookBtn').addEventListener('click', submitBooking);
+
+        loadBookedIntervals();
+        setMinDates();
+        syncCheckoutMin();
+        updateDisplay();
+    })();
+</script>
+</body>
+</html>
